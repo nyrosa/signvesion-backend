@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: signvision-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements-prod.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_NAME
+        value: SignVision AI API
+      - key: APP_VERSION
+        value: 1.0.0
+      - key: DEBUG
+        value: "false"
+      - key: FRONTEND_URL
+        value: https://signvesion.vercel.app
+      - key: MODEL_PATH
+        value: models/signvision_cnn.pt

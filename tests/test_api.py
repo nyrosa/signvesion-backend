@@ -9,7 +9,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from app.core.config import settings
-from app.main import app
+from app.main import app, parse_allowed_origins
 from app.services.recognition import LABELS
 
 
@@ -200,6 +200,26 @@ class BackendAPITests(unittest.TestCase):
         self.assertEqual(data["label"], LABELS[data["class_id"]])
         self.assertGreaterEqual(data["confidence"], 0.0)
         self.assertLessEqual(data["confidence"], 1.0)
+
+    def test_parse_allowed_origins_normalizes_and_deduplicates(self):
+        origins = parse_allowed_origins("https://signvesion.vercel.app/, http://localhost:3000")
+        self.assertEqual(
+            origins,
+            [
+                "https://signvesion.vercel.app",
+                "http://localhost:3000",
+                "http://127.0.0.1:3000",
+            ],
+        )
+
+    def test_cors_allows_localhost_origin(self):
+        status, headers, _ = request(
+            "GET",
+            "/api/v1/health",
+            headers=[(b"origin", b"http://localhost:3000")],
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("access-control-allow-origin"), "http://localhost:3000")
 
 
 if __name__ == "__main__":
