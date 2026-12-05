@@ -4,13 +4,12 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.schemas.recognition import PredictionResponse
-from app.services.recognition import ModelUnavailableError, predict_image
+from app.services.recognition import LABELS, ModelUnavailableError, predict_image
 
 router = APIRouter()
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
-ASL_LETTERS = [letter for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if letter not in {"J", "Z"}]
 
 
 async def read_image(file: UploadFile) -> Image.Image:
@@ -37,7 +36,7 @@ async def read_image(file: UploadFile) -> Image.Image:
 @router.get("/classes")
 async def list_classes():
     """Return the 24 ASL alphabet labels used by the Sign MNIST dataset."""
-    return {"classes": [{"id": index, "label": letter} for index, letter in enumerate(ASL_LETTERS)]}
+    return {"classes": [{"id": index, "label": letter} for index, letter in enumerate(LABELS)]}
 
 
 @router.post("/upload")

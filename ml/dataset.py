@@ -1,10 +1,15 @@
 
+from pathlib import Path
+
 import numpy as np
 import torch
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset
+
+DEFAULT_PROCESSED_DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "processed_sign_mnist.npz"
 
 
 class SignLanguageDataset(Dataset):
+    """PyTorch Dataset wrapping preprocessed Sign MNIST images and labels."""
 
     def __init__(self, images, labels):
         self.images = torch.from_numpy(images).float()
@@ -20,58 +25,18 @@ class SignLanguageDataset(Dataset):
         return image, label
 
 
-def load_datasets():
-    data = np.load("data/processed_sign_mnist.npz")
+def load_datasets(data_path: str | Path = DEFAULT_PROCESSED_DATA_PATH):
+    """Load preprocessed Sign MNIST train and test datasets from an .npz archive."""
+    data = np.load(data_path)
 
     train_dataset = SignLanguageDataset(
         data["X_train"],
-        data["y_train"]
+        data["y_train"],
     )
 
     test_dataset = SignLanguageDataset(
         data["X_test"],
-        data["y_test"]
+        data["y_test"],
     )
 
     return train_dataset, test_dataset
-
-from torch.utils.data import DataLoader
-
-from ml.dataset import load_datasets
-
-
-# Load datasets
-train_dataset, test_dataset = load_datasets()
-
-# Create DataLoaders
-train_loader = DataLoader(
-    train_dataset,
-    batch_size=64,
-    shuffle=True
-)
-
-test_loader = DataLoader(
-    test_dataset,
-    batch_size=64,
-    shuffle=False
-)
-
-# Get one batch
-images, labels = next(iter(train_loader))
-
-print("\n===== DATASET INFORMATION =====")
-print("Training samples:", len(train_dataset))
-print("Testing samples:", len(test_dataset))
-
-print("\n===== BATCH INFORMATION =====")
-print("Images shape:", images.shape)
-print("Labels shape:", labels.shape)
-
-print("\n===== IMAGE INFORMATION =====")
-print("Image data type:", images.dtype)
-print("Label data type:", labels.dtype)
-print("Minimum pixel:", images.min().item())
-print("Maximum pixel:", images.max().item())
-
-print("\n===== FIRST 10 LABELS =====")
-print(labels[:10].tolist())

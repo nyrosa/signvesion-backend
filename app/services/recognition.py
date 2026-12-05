@@ -41,11 +41,11 @@ class SignCNN:
 
 
 @lru_cache(maxsize=1)
-def _load_model():
-    model_path = Path(settings.model_path)
+def _load_model(model_path_str: str):
+    model_path = Path(model_path_str)
     if not model_path.is_file():
         raise ModelUnavailableError(
-            f"Trained model not found at {model_path}. Train the SignCNN and set SIGNVISION_MODEL_PATH."
+            f"Trained model not found at {model_path}. Train the SignCNN and set MODEL_PATH."
         )
     try:
         import torch
@@ -68,7 +68,7 @@ def predict_image(image: Image.Image) -> dict:
     except ImportError as exc:
         raise ModelUnavailableError("Inference dependencies are missing; install requirements.txt.") from exc
 
-    model = _load_model()
+    model = _load_model(settings.model_path)
     # Sign MNIST is grayscale with a dark background and light hand shape.
     image = ImageOps.grayscale(image).resize((28, 28), Image.Resampling.LANCZOS)
     pixels = np.asarray(image, dtype=np.float32) / 255.0

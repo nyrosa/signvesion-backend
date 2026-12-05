@@ -1,5 +1,7 @@
 from fastapi import APIRouter
 
+from app.core.config import settings
+
 router = APIRouter()
 
 
@@ -9,5 +11,5 @@ async def health_check():
         "success": True,
         "status": "healthy",
         "service": "SignVision AI Backend",
-        "version": "1.0.0",
+        "version": settings.app_version,
     }
